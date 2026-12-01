@@ -122,8 +122,6 @@
 <div class="panel"><h3>10 · Triển khai Cloudflare Worker</h3><ol class="muted"><li>Đăng nhập Cloudflare → Workers & Pages → Create → Worker.</li><li>Đặt tên, tạo Worker và mở Edit code.</li><li>Dán nội dung file <b>worker.js</b> đi kèm, Deploy.</li><li>Sao chép URL dạng <b>https://ten-worker.ten-tai-khoan.workers.dev</b>.</li><li>Dán URL vào ô phía trên để kiểm tra.</li></ol><p class="tiny">Worker mẫu có CORS giới hạn theo origin được cấu hình và endpoint health. Trước khi đưa vào sử dụng thật, thay placeholder bằng API backend cụ thể và cấu hình secret qua Cloudflare, không ghi khóa trong mã nguồn.</p><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener"><button>Mở Cloudflare Dashboard</button></a></div>
 </div></section>
 <footer>HỒNG AI VIDEO STUDIO PREMIUM 2.0 · Free local-first edition · Không cam kết hạn mức dịch vụ bên thứ ba</footer>
-</main>
-
 <section class="tabpage" id="faceMotion" hidden>
  <div class="grid">
   <div class="panel">
@@ -147,6 +145,9 @@
   </div>
  </div>
 </section>
+</main>
+
+
 <script>
 const $=id=>document.getElementById(id);let voiceList=[], chosenImages=[], timelineImages=[], previewFrame=0, previewRAF=0, recorder=null, chunks=[], cancel=false, videoBlobUrl=null;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.hidden=x.id!==b.dataset.tab)});
