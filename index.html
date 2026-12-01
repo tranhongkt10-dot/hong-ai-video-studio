@@ -221,44 +221,92 @@ const resetNotes=document.getElementById('resetVideoNotes');if(resetNotes)resetN
 refreshVideoNotes();
 
 
-/* Ảnh biết nói: hoạt ảnh 2D cục bộ, không gọi API */
+/* Ảnh nhân vật chuyển động nhẹ + ghép âm thanh cục bộ; không giả lập mắt/miệng */
 (()=>{
  const el=id=>document.getElementById(id), canvas=el('fmCanvas'), ctx=canvas.getContext('2d');
- let photo=null, photoUrl='', raf=0, started=0, recorderFM=null, chunksFM=[];
+ let photo=null, photoUrl='', audioUrl='', raf=0, recorderFM=null, chunksFM=[], audioEl=new Audio(), started=0;
+ audioEl.preload='auto';
+ const status=t=>el('fmStatus').textContent=t;
  const sliders=['fmEyeX','fmEyeY','fmMouthX','fmMouthY'];
- sliders.forEach(id=>el(id).addEventListener('input',()=>{el(id+'Val').textContent=el(id).value+'%';draw(performance.now())}));
+ // Các thanh căn chỉnh mắt/miệng cũ không còn dùng để vẽ hình giả; ẩn khỏi giao diện.
+ const oldControls=el('fmEyeX')?.closest('.field');
+ if(oldControls) oldControls.style.display='none';
  el('fmPhoto').addEventListener('change',e=>{
-  const file=e.target.files&&e.target.files[0]; if(!file)return;
-  if(!file.type.startsWith('image/')){el('fmStatus').textContent='Vui lòng chọn tệp ảnh.';return}
-  if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(file);
-  photo=new Image();photo.onload=()=>{el('fmStatus').textContent='Đã tải ảnh: '+file.name+' · ảnh chỉ xử lý trong trình duyệt này.';draw(performance.now())};
-  photo.onerror=()=>el('fmStatus').textContent='Không đọc được ảnh này.';photo.src=photoUrl;
+  const f=e.target.files&&e.target.files[0]; if(!f)return;
+  if(!f.type.startsWith('image/')){status('Vui lòng chọn tệp ảnh.');return}
+  if(photoUrl)URL.revokeObjectURL(photoUrl);
+  photoUrl=URL.createObjectURL(f); photo=new Image();
+  photo.onload=()=>{status('Đã tải ảnh: '+f.name+' · ảnh gốc được giữ nguyên, không vẽ vòng đen lên mặt.');draw(performance.now())};
+  photo.onerror=()=>status('Không đọc được ảnh này.'); photo.src=photoUrl;
+ });
+ // Thêm tải âm thanh tiếng Việt và phát thử.
+ const audioField=document.createElement('div');
+ audioField.className='field';
+ audioField.innerHTML='<label>Âm thanh lời thoại (tùy chọn)</label><input id="fmAudio" type="file" accept="audio/*"><audio id="fmAudioPlayer" controls style="width:100%;margin-top:8px"></audio><p class="tiny">Tải tệp MP3, WAV hoặc M4A tiếng Việt. Âm thanh sẽ được ghép vào WebM khi trình duyệt hỗ trợ ghi âm thanh.</p>';
+ const desc=el('fmDescription'); desc.parentNode.insertBefore(audioField,desc.nextSibling);
+ const audioInput=el('fmAudio'), audioPlayer=el('fmAudioPlayer');
+ audioInput.addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(!f.type.startsWith('audio/')){status('Vui lòng chọn tệp âm thanh.');return}
+  if(audioUrl)URL.revokeObjectURL(audioUrl);
+  audioUrl=URL.createObjectURL(f);audioPlayer.src=audioUrl;audioEl=audioPlayer;
+  status('Đã tải âm thanh: '+f.name+'. Có thể nghe thử bằng nút phát của trình phát.');
  });
  function draw(now){
-  const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#091224';ctx.fillRect(0,0,w,h);
+  const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#101827';ctx.fillRect(0,0,w,h);
   if(!photo){ctx.fillStyle='#a4b2cd';ctx.font='28px Arial';ctx.textAlign='center';ctx.fillText('Tải ảnh nhân vật để xem trước',w/2,h/2);return}
-  const scale=Math.min(w/photo.width,h/photo.height),dw=photo.width*scale,dh=photo.height*scale,ox=(w-dw)/2,oy=(h-dh)/2;
-  ctx.drawImage(photo,ox,oy,dw,dh);
-  const ex=ox+dw*(+el('fmEyeX').value/100),ey=oy+dh*(+el('fmEyeY').value/100);
-  const mx=ox+dw*(+el('fmMouthX').value/100),my=oy+dh*(+el('fmMouthY').value/100);
-  const blink=(Math.sin(now/1000*1.7)>0.985)?0.12:1;
-  const talking=Math.abs(Math.sin(now/145))*0.5+Math.abs(Math.sin(now/83))*0.18;
-  ctx.save();ctx.translate(ex,ey);ctx.fillStyle='rgba(15,20,35,.82)';
-  const eyeW=Math.max(13,dw*.025),eyeH=Math.max(2,dw*.006)*blink;
-  [-1,1].forEach(side=>{ctx.beginPath();ctx.ellipse(side*dw*.035,0,eyeW,Math.max(1,eyeH),0,0,Math.PI*2);ctx.fill()});
-  ctx.restore();
-  ctx.save();ctx.translate(mx,my);ctx.fillStyle='rgba(70,10,25,.88)';ctx.strokeStyle='rgba(255,210,215,.9)';ctx.lineWidth=3;
-  ctx.beginPath();ctx.ellipse(0,0,Math.max(12,dw*.027),Math.max(2,dw*(.004+talking*.018)),0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+  const scale0=Math.min(w/photo.width,h/photo.height),dw0=photo.width*scale0,dh0=photo.height*scale0;
+  const elapsed=started?Math.max(0,(now-started)/1000):0;
+  const zoom=1+0.035*(0.5-0.5*Math.cos(Math.min(elapsed,30)/30*Math.PI*2));
+  const dw=dw0*zoom,dh=dh0*zoom,ox=(w-dw)/2,oy=(h-dh)/2;
+  const panX=Math.sin(elapsed*.32)*w*.012,panY=Math.cos(elapsed*.25)*h*.008;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();ctx.drawImage(photo,ox+panX,oy+panY,dw,dh);ctx.restore();
  }
  function animate(now){draw(now);raf=requestAnimationFrame(animate)}
- el('fmPreview').onclick=()=>{if(!photo){el('fmStatus').textContent='Hãy tải ảnh trước.';return}cancelAnimationFrame(raf);started=performance.now();raf=requestAnimationFrame(animate);el('fmStatus').textContent='Đang chạy hoạt ảnh 2D minh họa.'};
- el('fmStop').onclick=()=>{cancelAnimationFrame(raf);raf=0;draw(performance.now());el('fmStatus').textContent='Đã dừng xem trước.'};
- el('fmPrompt').onclick=()=>{const d=el('fmDescription').value.trim()||'Nhân vật nói chuyện tự nhiên, mắt chớp nhẹ và nét mặt thân thiện.';el('fmPromptOut').value='Use the exact user-uploaded reference image. Preserve the person’s identity, face, hairstyle, clothing, age appearance and background. Animate only the requested subtle facial movements: '+d+' Keep the camera fixed, avoid face distortion, flicker, identity drift, extra facial features and changes to clothing or background. If speech is requested, synchronize mouth movement to the supplied Vietnamese audio without changing the spoken words. Do not add subtitles or foreign-language text.';};
- el('fmCopy').onclick=()=>{const t=el('fmPromptOut').value;if(!t){el('fmStatus').textContent='Hãy tạo prompt trước.';return}navigator.clipboard?.writeText(t).then(()=>el('fmStatus').textContent='Đã sao chép prompt.').catch(()=>el('fmStatus').textContent='Không thể sao chép tự động; hãy chọn prompt và nhấn Ctrl+C.')};
- el('fmExport').onclick=()=>{if(!photo){el('fmStatus').textContent='Hãy tải ảnh trước.';return}if(!canvas.captureStream||!window.MediaRecorder){el('fmStatus').textContent='Trình duyệt chưa hỗ trợ xuất WebM.';return}
-  cancelAnimationFrame(raf);chunksFM=[];const stream=canvas.captureStream(30);let mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime){el('fmStatus').textContent='Không tìm thấy định dạng WebM được hỗ trợ.';return}
-  recorderFM=new MediaRecorder(stream,{mimeType:mime});recorderFM.ondataavailable=e=>{if(e.data.size)chunksFM.push(e.data)};recorderFM.onstop=()=>{const blob=new Blob(chunksFM,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='anh-biet-noi-2d.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);stream.getTracks().forEach(t=>t.stop());el('fmStatus').textContent='Đã xuất video WebM 2D (không có âm thanh).'};recorderFM.start();const end=performance.now()+8000;function frame(t){draw(t);if(t<end&&recorderFM&&recorderFM.state==='recording')requestAnimationFrame(frame);else if(recorderFM&&recorderFM.state==='recording')recorderFM.stop()}requestAnimationFrame(frame);el('fmStatus').textContent='Đang ghi video 8 giây...';
+ el('fmPreview').textContent='Xem chuyển động ảnh';
+ el('fmPreview').onclick=()=>{
+  if(!photo){status('Hãy tải ảnh trước.');return}
+  cancelAnimationFrame(raf);started=performance.now();raf=requestAnimationFrame(animate);
+  if(audioPlayer.src){audioPlayer.currentTime=0;audioPlayer.play().catch(()=>status('Ảnh đang chuyển động. Nhấn phát trên trình nghe để bật tiếng.'))}
+  status('Đang chạy chuyển động camera nhẹ trên ảnh gốc. Đây chưa phải hoạt ảnh khuôn mặt AI.');
+ };
+ el('fmStop').onclick=()=>{cancelAnimationFrame(raf);raf=0;started=0;audioPlayer.pause();draw(performance.now());status('Đã dừng xem trước.')};
+ el('fmPrompt').onclick=()=>{
+  const d=el('fmDescription').value.trim()||'Nhân vật chuyển động tự nhiên, biểu cảm nhẹ.';
+  el('fmPromptOut').value='Use the exact uploaded portrait as the visual reference. Create a realistic image-to-video animation. Preserve the person identity, facial anatomy, eyes, mouth, skin texture, hairstyle, clothing and background. Do not draw graphic circles, dots, masks or artificial shapes over the face. Animate natural blinking, subtle head movement and realistic facial expressions. If an audio file is supplied, perform accurate Vietnamese audio-driven lip synchronization, matching every spoken syllable and preserving the original voice. Requested direction: '+d+'. No subtitles, no foreign-language text, no identity drift, no face warping.';
+ };
+ el('fmCopy').onclick=()=>{const t=el('fmPromptOut').value;if(!t){status('Hãy tạo prompt trước.');return}navigator.clipboard?.writeText(t).then(()=>status('Đã sao chép prompt.')).catch(()=>status('Không thể sao chép tự động; hãy chọn prompt và nhấn Ctrl+C.'))};
+ el('fmExport').onclick=async()=>{
+  if(!photo){status('Hãy tải ảnh trước.');return}
+  if(!canvas.captureStream||!window.MediaRecorder){status('Trình duyệt chưa hỗ trợ xuất WebM.');return}
+  cancelAnimationFrame(raf);chunksFM=[];started=performance.now();
+  const videoStream=canvas.captureStream(30), tracks=[...videoStream.getVideoTracks()];
+  let audioStream=null;
+  if(audioPlayer.src){
+   const capture=audioPlayer.captureStream||audioPlayer.mozCaptureStream;
+   if(capture){audioStream=capture.call(audioPlayer);tracks.push(...audioStream.getAudioTracks())}
+   else status('Trình duyệt không hỗ trợ ghép âm thanh; video sẽ không có tiếng.');
+  }
+  const combined=new MediaStream(tracks);
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+  if(!mime){status('Không tìm thấy định dạng WebM được hỗ trợ.');return}
+  try{
+   recorderFM=new MediaRecorder(combined,{mimeType:mime});
+   recorderFM.ondataavailable=e=>{if(e.data.size)chunksFM.push(e.data)};
+   recorderFM.onstop=()=>{
+    const blob=new Blob(chunksFM,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='hong-ai-video-co-am-thanh.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),8000);
+    videoStream.getTracks().forEach(t=>t.stop());if(audioStream)audioStream.getTracks().forEach(t=>t.stop());
+    status('Đã xuất WebM. Hãy mở tệp để kiểm tra hình và tiếng.');
+   };
+   draw(performance.now());recorderFM.start();
+   if(audioPlayer.src){audioPlayer.currentTime=0;await audioPlayer.play().catch(()=>{});}
+   raf=requestAnimationFrame(animate);
+   const duration=audioPlayer.src&&Number.isFinite(audioPlayer.duration)?Math.min(120,Math.max(8,audioPlayer.duration)):10;
+   status(audioPlayer.src?'Đang ghi video và âm thanh...':'Đang ghi video 10 giây không có tiếng vì chưa tải tệp âm thanh.');
+   setTimeout(()=>{cancelAnimationFrame(raf);raf=0;if(recorderFM&&recorderFM.state==='recording')recorderFM.stop();audioPlayer.pause()},duration*1000);
+  }catch(err){videoStream.getTracks().forEach(t=>t.stop());status('Không thể ghi video: '+err.message)}
  };
  draw(performance.now());
-})();
+})();;
 </script></body></html>
