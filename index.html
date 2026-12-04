@@ -47,7 +47,7 @@
  <div class="note-example"><b>Mẫu câu lệnh có thể thêm vào prompt:</b><br><code>Hai nhân vật đối thoại lần lượt, không nói chồng tiếng. Nhân vật nam nói trước và phải nói hết toàn bộ câu thoại của mình; sau khi nam kết thúc và có một khoảng nghỉ ngắn, nhân vật nữ mới bắt đầu nói. Khi một nhân vật nói, chỉ miệng nhân vật đó chuyển động khớp chính xác với lời thoại; nhân vật còn lại giữ miệng khép tự nhiên và lắng nghe. Giữ đúng giọng nói gắn với từng nhân vật, không tráo lời, không tự ý thêm hoặc bỏ câu.</code><br><span class="tiny">Lưu ý: Đây là yêu cầu hướng dẫn AI trong prompt, không phải cam kết đồng bộ khẩu hình hoàn hảo. Cần dùng công cụ AI có hỗ trợ lip-sync/đồng bộ khẩu hình và xem lại kết quả; nếu chỉ dựng ảnh bằng timeline của ứng dụng thì không tạo được khẩu hình nói thật.</span></div>
 </section>
 <nav class="tabs">
-<button class="tab active" data-tab="create">✦ Studio</button><button class="tab" data-tab="voice">🎙 Giọng đọc</button><button class="tab" data-tab="images">Ảnh thành video</button><button class="tab" data-tab="timeline">🎞 Dựng video</button><button class="tab" data-tab="export">Xuất & lưu dự án</button><button class="tab" data-tab="connect">Kết nối & triển khai</button>
+<button class="tab active" data-tab="create">✦ Studio</button><button class="tab" data-tab="voice">🎙 Giọng đọc</button><button class="tab" data-tab="images">Ảnh thành video</button><button class="tab" data-tab="timeline">🎞 Dựng video</button><button class="tab" data-tab="export">Xuất & lưu dự án</button><button class="tab" data-tab="faceMotion">Ảnh biết nói · không API</button><button class="tab" data-tab="connect">Kết nối & triển khai</button>
 </nav>
 
 <section class="tabpage" id="create"><div class="grid">
@@ -95,7 +95,7 @@
 <div class="field"><label>Hành động nhân vật</label><select id="characterAction"><option value="Natural talking to camera, realistic lip movement synchronized to the supplied dialogue, gentle blinking and subtle head movement.">Nói chuyện trực diện, khẩu hình tự nhiên</option><option value="Walk slowly and naturally for a few steps, with realistic body weight shift and coordinated arm movement.">Đi bộ tự nhiên vài bước</option><option value="Turn the head toward another person, smile warmly and give a small natural wave.">Quay đầu, mỉm cười và vẫy tay</option><option value="Raise one hand to greet, then lower it naturally while maintaining eye contact.">Giơ tay chào</option><option value="Gesture with both hands while explaining, with subtle facial expressions and natural blinking.">Dùng tay minh họa khi thuyết trình</option><option value="Interact naturally with a nearby person: look at them, nod, respond and smile.">Tương tác với người bên cạnh</option><option value="Perform a gentle dance step with coordinated full-body movement, keeping anatomy realistic.">Nhún nhảy nhẹ theo nhạc</option><option value="Subtle living motion only: blink, breathe, slight head movement and natural posture shifts.">Chuyển động nhẹ: chớp mắt, thở, nghiêng đầu</option></select></div>
 <div class="field"><label>Lời thoại để nhân vật nói (nếu có)</label><textarea id="characterDialogue" rows="2" placeholder="Nhập chính xác câu nhân vật cần nói..."></textarea></div>
 <div class="row"><div class="field"><label>Mức độ chuyển động</label><select id="motionStrength"><option value="subtle">Nhẹ, tự nhiên</option><option value="medium" selected>Vừa phải, rõ hành động</option><option value="dynamic">Mạnh, năng động</option></select></div><div class="field"><label>Độ dài clip AI</label><select id="aiClipDuration"><option value="4">4 giây</option><option value="6" selected>6 giây</option><option value="8">8 giây</option><option value="10">10 giây</option></select></div></div>
-<div class="field"><label>Ý tưởng chuyển động bổ sung</label><textarea id="motionText" placeholder="Ví dụ: Gió thổi nhẹ tóc và cành cây, ánh sáng lấp lánh..."></textarea></div></div>
+<div class="field"><label>Ý tưởng chuyển động bổ sung</label><textarea id="motionText" placeholder="Ví dụ: Gió thổi nhẹ tóc và cành cây, ánh sáng lấp lánh..."></textarea></div><div class="check"><input type="checkbox" id="lockChickenDetails" checked><label for="lockChickenDetails">Khóa vùng mắt và bảng tên ở cổ – hạn chế vòng tròn/chấm đen AI tự sinh</label></div><p class="tiny">Bật tùy chọn này khi tạo video nhân vật gà: giữ nguyên hai mắt, vùng phía trên mắt, mỏ và bảng tên; chỉ cho mỏ gốc chuyển động khi nói.</p></div>
 <div class="actions"><button class="primary" id="animatePreview">Xem trước chuyển động 2D</button><button id="imagePromptBtn">✦ Tạo prompt chuyển động AI thật</button><button id="copyImagePrompt">Sao chép prompt</button><button id="stopPreview">Dừng xem trước</button></div></div>
 <div class="panel"><h3>Khung xem trước</h3><div class="preview" id="imageStage">Chọn ảnh để xem hiệu ứng chuyển động</div><div class="out" id="imagePromptOut" style="margin-top:12px">Prompt ảnh thành video sẽ hiện tại đây.</div><div class="hint" style="margin-top:12px">Xem trước 2D chỉ mô phỏng chuyển động camera. Muốn nhân vật thật sự nói, đi lại, vẫy tay hoặc tương tác, hãy tạo prompt AI ở mục bên trái, sao chép prompt và đưa cùng ảnh tham chiếu vào Flow/Veo hoặc mô hình image-to-video tương thích. App chưa tự gọi mô hình AI; chất lượng và khả năng khẩu hình phụ thuộc công cụ bên ngoài.</div></div>
 </div></section>
@@ -122,7 +122,32 @@
 <div class="panel"><h3>10 · Triển khai Cloudflare Worker</h3><ol class="muted"><li>Đăng nhập Cloudflare → Workers & Pages → Create → Worker.</li><li>Đặt tên, tạo Worker và mở Edit code.</li><li>Dán nội dung file <b>worker.js</b> đi kèm, Deploy.</li><li>Sao chép URL dạng <b>https://ten-worker.ten-tai-khoan.workers.dev</b>.</li><li>Dán URL vào ô phía trên để kiểm tra.</li></ol><p class="tiny">Worker mẫu có CORS giới hạn theo origin được cấu hình và endpoint health. Trước khi đưa vào sử dụng thật, thay placeholder bằng API backend cụ thể và cấu hình secret qua Cloudflare, không ghi khóa trong mã nguồn.</p><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener"><button>Mở Cloudflare Dashboard</button></a></div>
 </div></section>
 <footer>HỒNG AI VIDEO STUDIO PREMIUM 2.0 · Free local-first edition · Không cam kết hạn mức dịch vụ bên thứ ba</footer>
+<section class="tabpage" id="faceMotion" hidden>
+ <div class="grid">
+  <div class="panel">
+   <h3>Ảnh nhân vật biết nói · xử lý ngay trên trình duyệt</h3>
+   <p class="muted">Tải ảnh của bạn lên, mô tả chuyển động mong muốn và căn chỉnh vị trí mắt/miệng. Không gửi ảnh lên máy chủ, không cần API.</p>
+   <div class="field"><label>1. Tải ảnh nhân vật của bạn</label><input id="fmPhoto" type="file" accept="image/*"></div>
+   <div class="field"><label>2. Mô tả nhu cầu chuyển động</label><textarea id="fmDescription" placeholder="Ví dụ: Nhân vật nói chuyện tự nhiên, miệng đóng mở nhẹ theo nhịp, mắt chớp 3–4 giây một lần, đầu hơi nghiêng, nét mặt vui vẻ."></textarea></div>
+   <div class="field"><label>3. Căn chỉnh vị trí các điểm trên ảnh (theo phần trăm)</label>
+    <div class="row"><div><label for="fmEyeX">Tâm hai mắt – ngang</label><input id="fmEyeX" type="range" min="15" max="85" value="50"><span class="tiny" id="fmEyeXVal">50%</span></div><div><label for="fmEyeY">Tâm mắt – dọc</label><input id="fmEyeY" type="range" min="10" max="75" value="38"><span class="tiny" id="fmEyeYVal">38%</span></div></div>
+    <div class="row"><div><label for="fmMouthX">Tâm miệng – ngang</label><input id="fmMouthX" type="range" min="15" max="85" value="50"><span class="tiny" id="fmMouthXVal">50%</span></div><div><label for="fmMouthY">Tâm miệng – dọc</label><input id="fmMouthY" type="range" min="25" max="90" value="67"><span class="tiny" id="fmMouthYVal">67%</span></div></div>
+   </div>
+   <div class="actions"><button class="primary" id="fmPrompt">Tạo prompt theo mô tả</button><button id="fmPreview">Xem chuyển động 2D</button><button id="fmStop">Dừng</button><button id="fmExport">Xuất video WebM</button></div>
+   <p class="tiny" id="fmStatus">Chưa tải ảnh.</p>
+   <div class="hint">Giới hạn cần biết: đây là hoạt ảnh 2D phủ lên ảnh tĩnh, không phải AI tái tạo khuôn mặt. Miệng/mắt là lớp đồ họa đơn giản cần căn chỉnh thủ công; chuyển động miệng hiện chưa khớp âm vị/lời thoại. Video xuất từ mục này chưa có âm thanh, có thể ghép giọng đọc sau bằng phần mềm dựng video.</div>
+  </div>
+  <div class="panel">
+   <h3>Xem trước nhân vật</h3>
+   <div class="preview" style="aspect-ratio:16/9"><canvas id="fmCanvas" width="1280" height="720" style="width:100%;height:100%;object-fit:contain"></canvas></div>
+   <div class="field" style="margin-top:12px"><label>Prompt đã tạo</label><textarea id="fmPromptOut" readonly placeholder="Prompt sẽ xuất hiện ở đây để bạn sao chép sang công cụ xử lý ảnh/video bên ngoài."></textarea></div>
+   <button id="fmCopy">Sao chép prompt</button>
+  </div>
+ </div>
+</section>
 </main>
+
+
 <script>
 const $=id=>document.getElementById(id);let voiceList=[], chosenImages=[], timelineImages=[], previewFrame=0, previewRAF=0, recorder=null, chunks=[], cancel=false, videoBlobUrl=null;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.hidden=x.id!==b.dataset.tab)});
@@ -152,22 +177,23 @@ $('pauseSpeech').onclick=()=>speechSynthesis.pause();$('stopSpeech').onclick=()=
 let masterReferenceFile=null,masterReferenceUrl='';function showMasterReference(file){if(masterReferenceUrl)URL.revokeObjectURL(masterReferenceUrl);masterReferenceFile=file||null;masterReferenceUrl=file?URL.createObjectURL(file):'';let box=$('masterReferencePreview');box.innerHTML='';if(!file){box.textContent='Chưa tải mẫu tham chiếu';$('masterReferenceStatus').textContent='Chọn ảnh hoặc video mẫu. Tệp chỉ được xem tại trình duyệt này; khi dùng Flow/Veo, bạn cần tự tải cùng tệp lên làm tham chiếu.';return}if(file.type.startsWith('video/')){let v=document.createElement('video');v.src=masterReferenceUrl;v.controls=true;v.playsInline=true;v.preload='metadata';box.append(v)}else{let im=document.createElement('img');im.src=masterReferenceUrl;im.alt='Ảnh mẫu tham chiếu';box.append(im)}$('masterReferenceStatus').textContent='Đã chọn mẫu: '+file.name+' · '+(file.type.startsWith('video/')?'Video tham chiếu':'Ảnh tham chiếu')+' · '+(file.size/1024/1024).toFixed(1)+' MB'}$('masterReferenceFile').addEventListener('change',e=>{let f=e.target.files&&e.target.files[0];if(!f)return;if(!(f.type.startsWith('image/')||f.type.startsWith('video/'))){alert('Chỉ nhận ảnh hoặc video.');e.target.value='';return}if(f.size>100*1024*1024){alert('Tệp mẫu tối đa 100 MB.');e.target.value='';return}showMasterReference(f)});$('clearMasterReference').onclick=()=>{$('masterReferenceFile').value='';showMasterReference(null)};
 function setImages(files,target){return Promise.all([...files].filter(f=>f.type.startsWith('image/')).map(f=>new Promise((res,rej)=>{let u=URL.createObjectURL(f),im=new Image();im.onload=()=>res({file:f,url:u,img:im});im.onerror=rej;im.src=u})))}
 $('imageFiles').onchange=async e=>{chosenImages=await setImages(e.target.files);$('thumbs').innerHTML='';chosenImages.forEach((x,i)=>{let d=document.createElement('div');d.className='thumb';d.innerHTML=`<img src="${x.url}"><button data-i="${i}">×</button>`;$('thumbs').append(d);d.querySelector('button').onclick=()=>{URL.revokeObjectURL(chosenImages[i].url);chosenImages.splice(i,1);$('imageFiles').value='';$('thumbs').innerHTML='';chosenImages.forEach(y=>{let z=document.createElement('div');z.className='thumb';z.innerHTML=`<img src="${y.url}">`;$('thumbs').append(z)})}});if(chosenImages[0])$('imageStage').innerHTML=`<img src="${chosenImages[0].url}">`};
-$('imagePromptBtn').onclick=()=>{let action=$('characterAction').value,dialogue=$('characterDialogue').value.trim(),strength=$('motionStrength').value,duration=$('aiClipDuration').value,fixed=$('fixedSceneDescription')?.value.trim()||'';let motionExtra=$('motionText').value.trim(),refFile=masterReferenceFile,refType=refFile?(refFile.type.startsWith('video/')?'VIDEO':'IMAGE'):'NONE',lock=$('referenceLock')?.value||'maximum',mustKeep=$('referenceMustKeep')?.value.trim()||'',oldText=$('replaceOldText')?.value.trim()||'',newText=$('replaceNewText')?.value.trim()||'',newBackground=$('replaceBackground')?.value.trim()||'',replaceExtra=$('replaceExtra')?.value.trim()||'';let lines=[`Create a ${duration}-second image-to-video or reference-guided video shot. Use the uploaded MASTER REFERENCE as the primary visual source. Do not create a new design or reinterpret the sample.`,
+$('imagePromptBtn').onclick=()=>{let action=$('characterAction').value,dialogue=$('characterDialogue').value.trim(),strength=$('motionStrength').value,duration=$('aiClipDuration').value,fixed=$('fixedSceneDescription')?.value.trim()||'';let motionExtra=$('motionText').value.trim(),lockChickenDetails=$('lockChickenDetails')?.checked!==false,refFile=masterReferenceFile,refType=refFile?(refFile.type.startsWith('video/')?'VIDEO':'IMAGE'):'NONE',lock=$('referenceLock')?.value||'maximum',mustKeep=$('referenceMustKeep')?.value.trim()||'',oldText=$('replaceOldText')?.value.trim()||'',newText=$('replaceNewText')?.value.trim()||'',newBackground=$('replaceBackground')?.value.trim()||'',replaceExtra=$('replaceExtra')?.value.trim()||'';if(/talk|speak|nói chuyện|đối thoại/i.test(action)&&!dialogue){alert('Muốn nhân vật nói, hãy nhập chính xác lời thoại tiếng Việt vào ô Lời thoại trước khi tạo prompt.');$('characterDialogue').focus();return;}let lines=[`Create a ${duration}-second image-to-video or reference-guided video shot. Use the uploaded MASTER REFERENCE as the primary visual source. Do not create a new design or reinterpret the sample.`,
 refFile?`MASTER REFERENCE FILE: ${refFile.name} (${refType}). The user must attach this exact file to the external AI video tool. If video-reference input is unsupported, use representative still frames from the sample as visual references and manually match its shot composition.`:'MASTER REFERENCE: No sample file has been uploaded yet. Upload the original image/video and attach it to the external AI video tool before generation.',
 `REFERENCE FIDELITY: ${lock==='maximum'?'MAXIMUM / STRICT REPRODUCTION':lock==='strict'?'VERY STRICT':'STRICT WITH ONLY MINOR CAMERA FLEXIBILITY'}. Reproduce the sample as closely as the model allows, preserving all visible details. The reference takes priority over stylistic creativity.`,
 $('lockIdentity').checked?'IDENTITY LOCK: Preserve every character exactly as shown: face identity, facial features, apparent age, hairstyle, skin appearance, clothing, accessories, body proportions, pose and screen position. Do not replace, beautify, age, redesign or add characters.':'CHARACTER RULE: Preserve the characters unless a specific change is explicitly requested.',
 newBackground?`SELECTIVE BACKGROUND REPLACEMENT: Change ONLY the location/set to this new setting: ${newBackground}. Keep the original video's shot sequence, camera angles, framing, composition, visual style, color grading, lighting mood, pacing and object scale. Replace only location-specific elements required for the new setting; do not redesign characters or unrelated props.`:($('lockBackground').checked?'BACKGROUND LOCK: Preserve the exact original location, architecture, objects, object positions, layout, colors, textures, lighting direction and shadows. No set redesign, no new props, no missing objects.':'BACKGROUND RULE: Keep the original setting recognizable and consistent.'),
 oldText&&newText?`SELECTIVE TEXT REPLACEMENT: Replace ONLY the specified old wording/names with the new wording supplied by the user. OLD CONTENT: ${oldText}. NEW CONTENT: ${newText}. Preserve the original font style, text size, placement, alignment, color, animation timing, graphic design and surrounding layout. Do not change any other text. Render Vietnamese diacritics accurately. If exact text generation is unreliable, preserve the original footage and replace the text in post-production with a tracked overlay rather than distorting the scene.`:($('lockText').checked?'TEXT / GRAPHICS LOCK: Reproduce all visible text, logos, labels, signs, borders and graphic elements exactly as in the reference. Do not invent, translate, misspell, distort or replace any lettering. If exact text rendering is unreliable, keep the original graphic area unchanged and do not regenerate it.':'TEXT RULE: Do not add new text or graphic elements.'),
 mustKeep?`USER-DEFINED NON-NEGOTIABLE DETAILS: ${mustKeep}`:'',replaceExtra?`OTHER SELECTIVE CHANGES: ${replaceExtra}. Apply only these explicitly requested changes; keep every unmentioned detail faithful to the source.`:'',`CHARACTER ACTION: ${action}`,
-`MOTION INTENSITY: ${strength}. Animate only the requested action. Keep anatomy, body weight, hands and fingers physically plausible. Motion must begin from the original pose and return or settle naturally without changing the design.`,
-dialogue?`EXACT SPOKEN DIALOGUE: "${dialogue}". If speech generation is supported, synchronize natural lip movement exactly to these words. Do not add, omit or paraphrase dialogue. Otherwise create silent visual motion for later voice-over.`:'Do not invent dialogue or extra mouth movements.',
+`MOTION INTENSITY: ${lockChickenDetails?'LOW / CONTROLLED / MINIMAL':strength}. Animate only the requested action. ${lockChickenDetails?'Prioritize temporal stability over expressive motion. Keep both eyes, the regions above the eyes, the neck badge and the area below it completely static; do not blink or pulse the eyes. Move only the original beak minimally for speech.':'Keep anatomy, body weight, hands and fingers physically plausible.'} Motion must begin from the original pose and settle naturally without changing the design.`,
+dialogue?`EXACT SPOKEN DIALOGUE IN VIETNAMESE: "${dialogue}". The character MUST audibly speak this exact Vietnamese sentence if the video model supports native audio. Show clear, natural beak/mouth opening and closing synchronized to every syllable and the full duration of the sentence. Do not remain silent. Do not add, omit or paraphrase dialogue. If native audio is unsupported, animate the mouth to this exact dialogue for later voice-over.`:'No dialogue was supplied. Do not pretend the character is speaking; ask the user to enter Vietnamese dialogue before generation.',
 fixed?`FIXED SCENE CONTINUITY: ${fixed}. This must remain consistent with the master reference.`:'',
 `CAMERA: ${$('motion').value}. Prefer a locked camera and the same framing as the sample. Do not crop, reframe, zoom or move the camera unless required by the selected action.`,
-`MOTION DETAILS: ${motionExtra||'Only subtle natural blinking, breathing and the selected action; do not animate unrelated objects.'}`,
+ lockChickenDetails?`CHICKEN REFERENCE DETAIL LOCK / TEMPORAL ARTIFACT SUPPRESSION: The uploaded reference image is the sole ground truth. Preserve the exact original chicken identity, beak, both eyes, feathers, neck, chest badge and all lettering. Do not repaint, erase, replace, deform, cover, duplicate or reconstruct any source detail. STRICTLY LOCK THREE SMALL REGIONS across every frame: (1) the area immediately above the left eye, (2) the area immediately above the right eye, and (3) the area immediately below the neck badge. Do not generate any new black rings, circular outlines, black dots, holes, buttons, halos, pupils or dark marks in these regions. No flicker, blinking artifacts, pulsing, popping in/out, drifting, warping or frame-to-frame changes in these regions. This is NOT permission to erase source content: if a mark exists in the uploaded reference, preserve it exactly. Keep both eyes and the whole badge region static and faithful. Keep the original Vietnamese badge text “Thông Minh” crisp and unchanged. During speech, animate only the original beak with minimal natural opening/closing synchronized to the supplied dialogue; never invent a second mouth or facial feature. Use low motion strength and a locked camera to reduce temporal instability.`:'
+`MOTION DETAILS: ${motionExtra||(lockChickenDetails?'For speech, move only the original beak with small controlled opening and closing. Keep both eyes, both areas above the eyes, the neck badge and the area below it perfectly still. Use a locked camera and no secondary facial motion.':'Only subtle natural blinking, breathing and the selected action; do not animate unrelated objects.')}`,
 "CONTINUITY: Preserve the original video's scene order, shot duration, transitions, camera movement, framing, rhythm, sound design and edit structure as closely as possible. Do not remove or add scenes unless the user explicitly asks.",
-`NEGATIVE CONSTRAINTS: no face drift, no identity change, no morphing, no outfit change, ${newBackground?'no unrelated background redesign':'no background replacement'}, no unintended layout changes, no flicker, no warped text, no extra fingers or limbs, no duplicated people, no random props, no watermark.`,
+`NEGATIVE CONSTRAINTS: no face drift, no identity change, no morphing, no outfit change, ${newBackground?'no unrelated background redesign':'no background replacement'}, no unintended layout changes, no flicker, no warped text, no extra fingers or limbs, no duplicated people, no random props, no watermark.${lockChickenDetails?' No newly generated black rings or circular marks above either eye or below the neck badge; no flicker or pulsing in those locked regions.':''}`,
 `OUTPUT: aspect ratio ${$('imageRatio').value}; duration ${duration} seconds. Highest possible visual fidelity to the supplied reference.`,
-'IMPORTANT: Exact pixel-for-pixel reproduction and perfect text preservation cannot be guaranteed by generative video models. Inspect the result and regenerate/correct any mismatched details.'].filter(Boolean);$('imagePromptOut').textContent=lines.join('\\n\\n')};$('copyImagePrompt').onclick=()=>{let t=$('imagePromptOut').textContent;if(!t||t.includes('sẽ hiện tại đây')){alert('Hãy tạo prompt trước.');return}navigator.clipboard?.writeText(t).then(()=>alert('Đã sao chép prompt.')).catch(()=>alert('Không sao chép được tự động; hãy chọn và sao chép nội dung prompt.'))};
+'IMPORTANT: Exact pixel-for-pixel reproduction and perfect text preservation cannot be guaranteed by generative video models. Inspect the result and regenerate/correct any mismatched details.'].filter(Boolean);$('imagePromptOut').textContent=lines.join('\n\n')};$('copyImagePrompt').onclick=()=>{let t=$('imagePromptOut').textContent;if(!t||t.includes('sẽ hiện tại đây')){alert('Hãy tạo prompt trước.');return}navigator.clipboard?.writeText(t).then(()=>alert('Đã sao chép prompt.')).catch(()=>alert('Không sao chép được tự động; hãy chọn và sao chép nội dung prompt.'))};
 $('animatePreview').onclick=()=>startPreview();$('stopPreview').onclick=()=>{cancelAnimationFrame(previewRAF);previewRAF=0;if(chosenImages[0])$('imageStage').innerHTML=`<img src="${chosenImages[0].url}">`};
 function startPreview(){if(!chosenImages.length){alert('Chọn ảnh trước.');return}cancelAnimationFrame(previewRAF);let stage=$('imageStage'),idx=0,start=performance.now(),seconds=Math.max(2,+$('imageSeconds').value||5);stage.innerHTML=`<img id="motionImg" src="${chosenImages[0].url}" style="width:100%;height:100%;object-fit:cover;transform:scale(1);transition:none">`;let img=$('motionImg');function frame(now){let p=((now-start)/1000)/seconds;if(p>=1){idx=(idx+1)%chosenImages.length;start=now;img.src=chosenImages[idx].url;p=0}let m=$('motion').value,scale=1+.07*p,x=0,y=0;if(m==='pan')x=(p-.5)*8;if(m==='float'){x=Math.sin(p*6.28)*1.4;y=Math.cos(p*6.28)*1.4}if(m==='parallax'){x=Math.sin(p*3.14)*2;y=-p*2}img.style.transform=`translate(${x}%,${y}%) scale(${m==='zoom'||m==='kenburns'||m==='parallax'?scale:1.025})`;img.style.filter=m==='pulse'?`brightness(${1+.12*Math.sin(p*6.28)})`:'none';previewRAF=requestAnimationFrame(frame)}previewRAF=requestAnimationFrame(frame)}
 $('timelineFiles').onchange=async e=>{timelineImages=await setImages(e.target.files);drawTimeline()};
@@ -195,4 +221,93 @@ document.querySelectorAll('[data-video-note]').forEach(x=>x.addEventListener('ch
 const resetNotes=document.getElementById('resetVideoNotes');if(resetNotes)resetNotes.addEventListener('click',()=>{document.querySelectorAll('[data-video-note]').forEach(x=>x.checked=false);refreshVideoNotes()});
 refreshVideoNotes();
 
+
+/* Ảnh nhân vật chuyển động nhẹ + ghép âm thanh cục bộ; không giả lập mắt/miệng */
+(()=>{
+ const el=id=>document.getElementById(id), canvas=el('fmCanvas'), ctx=canvas.getContext('2d');
+ let photo=null, photoUrl='', audioUrl='', raf=0, recorderFM=null, chunksFM=[], audioEl=new Audio(), started=0;
+ audioEl.preload='auto';
+ const status=t=>el('fmStatus').textContent=t;
+ const sliders=['fmEyeX','fmEyeY','fmMouthX','fmMouthY'];
+ // Các thanh căn chỉnh mắt/miệng cũ không còn dùng để vẽ hình giả; ẩn khỏi giao diện.
+ const oldControls=el('fmEyeX')?.closest('.field');
+ if(oldControls) oldControls.style.display='none';
+ el('fmPhoto').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f)return;
+  if(!f.type.startsWith('image/')){status('Vui lòng chọn tệp ảnh.');return}
+  if(photoUrl)URL.revokeObjectURL(photoUrl);
+  photoUrl=URL.createObjectURL(f); photo=new Image();
+  photo.onload=()=>{status('Đã tải ảnh: '+f.name+' · ảnh gốc được giữ nguyên, không vẽ vòng đen lên mặt.');draw(performance.now())};
+  photo.onerror=()=>status('Không đọc được ảnh này.'); photo.src=photoUrl;
+ });
+ // Thêm tải âm thanh tiếng Việt và phát thử.
+ const audioField=document.createElement('div');
+ audioField.className='field';
+ audioField.innerHTML='<label>Âm thanh lời thoại (tùy chọn)</label><input id="fmAudio" type="file" accept="audio/*"><audio id="fmAudioPlayer" controls style="width:100%;margin-top:8px"></audio><p class="tiny">Tải tệp MP3, WAV hoặc M4A tiếng Việt. Âm thanh sẽ được ghép vào WebM khi trình duyệt hỗ trợ ghi âm thanh.</p>';
+ const desc=el('fmDescription'); desc.parentNode.insertBefore(audioField,desc.nextSibling);
+ const audioInput=el('fmAudio'), audioPlayer=el('fmAudioPlayer');
+ audioInput.addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(!f.type.startsWith('audio/')){status('Vui lòng chọn tệp âm thanh.');return}
+  if(audioUrl)URL.revokeObjectURL(audioUrl);
+  audioUrl=URL.createObjectURL(f);audioPlayer.src=audioUrl;audioEl=audioPlayer;
+  status('Đã tải âm thanh: '+f.name+'. Có thể nghe thử bằng nút phát của trình phát.');
+ });
+ function draw(now){
+  const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#101827';ctx.fillRect(0,0,w,h);
+  if(!photo){ctx.fillStyle='#a4b2cd';ctx.font='28px Arial';ctx.textAlign='center';ctx.fillText('Tải ảnh nhân vật để xem trước',w/2,h/2);return}
+  const scale0=Math.min(w/photo.width,h/photo.height),dw0=photo.width*scale0,dh0=photo.height*scale0;
+  const elapsed=started?Math.max(0,(now-started)/1000):0;
+  const zoom=1+0.035*(0.5-0.5*Math.cos(Math.min(elapsed,30)/30*Math.PI*2));
+  const dw=dw0*zoom,dh=dh0*zoom,ox=(w-dw)/2,oy=(h-dh)/2;
+  const panX=Math.sin(elapsed*.32)*w*.012,panY=Math.cos(elapsed*.25)*h*.008;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();ctx.drawImage(photo,ox+panX,oy+panY,dw,dh);ctx.restore();
+ }
+ function animate(now){draw(now);raf=requestAnimationFrame(animate)}
+ el('fmPreview').textContent='Xem chuyển động ảnh';
+ el('fmPreview').onclick=()=>{
+  if(!photo){status('Hãy tải ảnh trước.');return}
+  cancelAnimationFrame(raf);started=performance.now();raf=requestAnimationFrame(animate);
+  if(audioPlayer.src){audioPlayer.currentTime=0;audioPlayer.play().catch(()=>status('Ảnh đang chuyển động. Nhấn phát trên trình nghe để bật tiếng.'))}
+  status('Đang chạy chuyển động camera nhẹ trên ảnh gốc. Đây chưa phải hoạt ảnh khuôn mặt AI.');
+ };
+ el('fmStop').onclick=()=>{cancelAnimationFrame(raf);raf=0;started=0;audioPlayer.pause();draw(performance.now());status('Đã dừng xem trước.')};
+ el('fmPrompt').onclick=()=>{
+  const d=el('fmDescription').value.trim()||'Nhân vật chuyển động tự nhiên, biểu cảm nhẹ.';
+  el('fmPromptOut').value='Use the exact uploaded portrait as the visual reference. Create a realistic image-to-video animation. Preserve the person identity, facial anatomy, eyes, mouth, skin texture, hairstyle, clothing and background. Do not draw graphic circles, dots, masks or artificial shapes over the face. Animate natural blinking, subtle head movement and realistic facial expressions. If an audio file is supplied, perform accurate Vietnamese audio-driven lip synchronization, matching every spoken syllable and preserving the original voice. Requested direction: '+d+'. No subtitles, no foreign-language text, no identity drift, no face warping.';
+ };
+ el('fmCopy').onclick=()=>{const t=el('fmPromptOut').value;if(!t){status('Hãy tạo prompt trước.');return}navigator.clipboard?.writeText(t).then(()=>status('Đã sao chép prompt.')).catch(()=>status('Không thể sao chép tự động; hãy chọn prompt và nhấn Ctrl+C.'))};
+ el('fmExport').onclick=async()=>{
+  if(!photo){status('Hãy tải ảnh trước.');return}
+  if(!canvas.captureStream||!window.MediaRecorder){status('Trình duyệt chưa hỗ trợ xuất WebM.');return}
+  cancelAnimationFrame(raf);chunksFM=[];started=performance.now();
+  const videoStream=canvas.captureStream(30), tracks=[...videoStream.getVideoTracks()];
+  let audioStream=null;
+  if(audioPlayer.src){
+   const capture=audioPlayer.captureStream||audioPlayer.mozCaptureStream;
+   if(capture){audioStream=capture.call(audioPlayer);tracks.push(...audioStream.getAudioTracks())}
+   else status('Trình duyệt không hỗ trợ ghép âm thanh; video sẽ không có tiếng.');
+  }
+  const combined=new MediaStream(tracks);
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+  if(!mime){status('Không tìm thấy định dạng WebM được hỗ trợ.');return}
+  try{
+   recorderFM=new MediaRecorder(combined,{mimeType:mime});
+   recorderFM.ondataavailable=e=>{if(e.data.size)chunksFM.push(e.data)};
+   recorderFM.onstop=()=>{
+    const blob=new Blob(chunksFM,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='hong-ai-video-co-am-thanh.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),8000);
+    videoStream.getTracks().forEach(t=>t.stop());if(audioStream)audioStream.getTracks().forEach(t=>t.stop());
+    status('Đã xuất WebM. Hãy mở tệp để kiểm tra hình và tiếng.');
+   };
+   draw(performance.now());recorderFM.start();
+   if(audioPlayer.src){audioPlayer.currentTime=0;await audioPlayer.play().catch(()=>{});}
+   raf=requestAnimationFrame(animate);
+   const duration=audioPlayer.src&&Number.isFinite(audioPlayer.duration)?Math.min(120,Math.max(8,audioPlayer.duration)):10;
+   status(audioPlayer.src?'Đang ghi video và âm thanh...':'Đang ghi video 10 giây không có tiếng vì chưa tải tệp âm thanh.');
+   setTimeout(()=>{cancelAnimationFrame(raf);raf=0;if(recorderFM&&recorderFM.state==='recording')recorderFM.stop();audioPlayer.pause()},duration*1000);
+  }catch(err){videoStream.getTracks().forEach(t=>t.stop());status('Không thể ghi video: '+err.message)}
+ };
+ draw(performance.now());
+})();;
 </script></body></html>
